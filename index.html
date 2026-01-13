@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Skills - Part 3 (101-150)</title>
+    <style>
+        :root { --primary: #1a7e94; --light-blue: #7dd3fc; --bg: #f0f4f8; --white: #ffffff; --success: #2ecc71; --danger: #e74c3c; --exp-bg: #fff9c4; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); margin: 0; padding: 0; padding-top: 150px; }
+        .fixed-header { position: fixed; top: 0; left: 0; right: 0; background: #f0f4f8; padding: 15px 5px; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 800px; margin: 0 auto; padding: 0 10px; }
+        .stat-card { background: white; border-radius: 10px; padding: 12px 5px; text-align: center; border-bottom: 4px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .stat-card .lbl { display: block; font-size: 0.65rem; color: #666; margin-bottom: 5px; font-weight: bold; }
+        .stat-card .val { display: block; font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+        .content-wrapper { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
+        .quiz-card { background: var(--white); width: 92%; max-width: 800px; border-radius: 15px; padding: 25px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); position: relative; border-right: 8px solid var(--primary); }
+        .q-number { position: absolute; top: 15px; left: -15px; background: var(--light-blue); color: #0369a1; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: bold; box-shadow: 2px 2px 5px rgba(0,0,0,0.1); border: 2px solid white; }
+        .question-text { font-size: 1.1rem; font-weight: bold; color: #2c3e50; margin-bottom: 12px; text-align: left; direction: ltr; padding-left: 20px; }
+        .options-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .option-btn { background: white; border: 1.5px solid #e0e6ed; padding: 14px; border-radius: 10px; cursor: pointer; text-align: left; direction: ltr; font-size: 0.9rem; transition: 0.3s; }
+        .correct-opt { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; font-weight: bold; }
+        .wrong-opt { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; }
+        .explanation-box { margin-top: 15px; padding: 15px; background-color: var(--exp-bg); border-radius: 10px; border-right: 6px solid #fbc02d; font-size: 0.9rem; color: #333; display: none; line-height: 1.5; text-align: right; }
+        @media (min-width: 650px) { .options-list { grid-template-columns: 1fr 1fr; } .q-number { left: -20px; } }
+    </style>
+</head>
+<body>
+    <div class="fixed-header">
+        <div class="stats-grid">
+            <div class="stat-card"><span class="lbl">الأسئلة</span><span class="val">50</span></div>
+            <div class="stat-card"><span class="lbl">تم الحل</span><span class="val" id="answeredCount">0</span></div>
+            <div class="stat-card"><span class="lbl">صحيح</span><span class="val" style="color: var(--success);" id="correctCount">0</span></div>
+            <div class="stat-card"><span class="lbl">النسبة</span><span class="val" style="color: #e67e22;" id="rate">0%</span></div>
+        </div>
+    </div>
+    <div class="content-wrapper"><div id="quiz-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div></div>
+
+<script>
+const questions = [
+    { q: "Which is correct for individual health education approach advantages?", o: ["Active learner role which build up motivation", "Low cost of staff time", "No Flexibility", "No sharing between team"], c: 0, exp: "النهج الفردي يعزز دور المتعلم النشط مما يرفع الدافعية." },
+    { q: "....... defined as two way process involving passing messages between sender and receiver?", o: ["Ethics", "Communication", "Learning", "Teaching"], c: 1, exp: "هذا هو التعريف الأساسي للتواصل (Communication)." },
+    { q: "Health education should start from", o: ["Complex to simple", "Simple to complex", "Any point as his desire", "More difficult point"], c: 1, exp: "يجب أن يبدأ التثقيف من السهل إلى المعقد لضمان الاستيعاب." },
+    { q: "Goals of health education include which of the following?", o: ["To reduce the risk of preventable diseases", "Can not identify the community needs", "Do not help people to make decisions", "Irrelevant to community needs"], c: 0, exp: "الهدف الرئيسي هو تقليل مخاطر الأمراض التي يمكن الوقاية منها." },
+    { q: "Which of the following are considered barriers of messages in communication?", o: ["Difficult and irrelevant messages", "Very easy messages", "Clear messages", "Complete messages"], c: 0, exp: "الرسائل الصعبة وغير المرتبطة باحتياجات الجمهور تعتبر عوائق." },
+    { q: "For uncomfortable settings which of the following is correct?", o: ["Irrelevant in communication", "Not essentials", "Are barriers of communication", "Receiver can concentrate"], c: 2, exp: "البيئة غير المريحة (مثل الضوضاء أو الحرارة) تعيق التواصل." },
+    { q: "Health educator defined as", o: ["One who cannot identify needs", "One who adopt unhealthy behaviors", "Is the learner", "One who promotes maintains and improves health"], c: 3, exp: "المثقف الصحي هو الشخص الذي يعمل على تحسين صحة المجتمع." },
+    { q: "Which of the following is correct for the role of the health educator?", o: ["Planning health education program", "Can not develop marketing", "Can not design program", "Cannot implement program"], c: 0, exp: "التخطيط هو الركيزة الأساسية لدور المثقف الصحي." },
+    { q: "Which of the following is not correct for sources of motivation?", o: ["Behavioral", "Social", "Cognitive", "Socioeconomic"], c: 3, exp: "العوامل الاجتماعية والاقتصادية لا تعتبر مصدراً أولياً للدافعية النفسية." },
+    { q: "As regard rules of motivation which of the following is correct?", o: ["Do not finish what you start", "Do not socialize", "Take risk and set a major goal", "Do not learn how to learn"], c: 2, exp: "المخاطرة ووضع أهداف كبرى من قواعد التحفيز." },
+    { q: "As regard physical teaching learning atmosphere should be", o: ["Uncomfortable settings", "Good ventilation and suitable light", "Bad light", "Narrow distances"], c: 1, exp: "التهوية الجيدة والإضاءة المناسبة أساسية لبيئة التعلم." },
+    { q: "Which of the following is not a character of educational objectives?", o: ["Relevant", "Irrelevant", "Observable", "Measurable"], c: 1, exp: "الأهداف يجب أن تكون مرتبطة (Relevant)، لذا 'غير مرتبطة' خطأ." },
+    { q: "Which of the following is ideal learning definition?", o: ["Permanent changes of learner's behavior", "Interaction without changes", "Interaction between clients", "Non change process"], c: 0, exp: "التعلم الحقيقي هو الذي ينتج عنه تغيير دائم في السلوك." },
+    { q: ".... is considered as a barrier of communication.", o: ["Proper channel", "Improper channel", "Good channel", "Relevant channel"], c: 1, exp: "القناة غير المناسبة تعطل وصول الرسالة." },
+    { q: "Group approach method of education include which of the following?", o: ["Television", "Home visit", "Lecture", "Internet"], c: 2, exp: "المحاضرة (Lecture) هي وسيلة لتعليم المجموعات." },
+    { q: "Group approach of health education include which of the following?", o: ["Internet", "Lectures, workshops, seminars", "Home visit", "Television"], c: 1, exp: "ورش العمل والندوات هي أساس نهج المجموعات." },
+    { q: "Which is correct for essentials of communication?", o: ["Do not mutter in angers", "Go to the conclusion", "Interrupt the speaker", "Use difficult terminology"], c: 0, exp: "عدم التحدث بغضب من أساسيات التواصل المهني." },
+    { q: "Which is correct for barriers of communication?", o: ["Go to conclusion", "Don't matter in anger", "Interrupt the speaker", "All the above"], c: 3, exp: "كل هذه التصرفات (المقاطعة، التسرع) تعيق التواصل." },
+    { q: "As regard use of medical terminology difficult to be understanded considered?", o: ["Essentials", "Barriers of communication", "Relevant", "Irrelevant"], c: 1, exp: "استخدام مصطلحات طبية معقدة مع الجمهور يعتبر عائقاً للفهم." },
+    { q: "Which is correct for barriers of communication?", o: ["Lack of privacy", "Noise", "Over crowding", "All the above"], c: 3, exp: "الضوضاء والزحام وفقدان الخصوصية كلها عوائق بيئية." },
+    { q: "Which is correct for motivation?", o: ["Develop love to learn", "Overcome barriers", "Fear is not a motivator", "All the above"], c: 3, exp: "التحفيز يساعد على حب التعلم وتجاوز الصعاب." },
+    { q: "Which is correct for individual health education approach advantages?", o: ["Active learner role which build up motivation", "Low cost of staff time", "No Flexibility", "No coordination"], c: 0, exp: "ميزة النهج الفردي هي تفعيل دور المتعلم." },
+    { q: "Factors affecting motivation includes:", o: ["Teacher", "Learner", "Environment", "All the above"], o_ar: ["المعلم", "المتعلم", "البيئة", "الكل"], c: 3, exp: "الدافعية تتأثر بالمحيط وبالأشخاص المشتركين في العملية." },
+    { q: "Role of teacher in motivation is:", o: ["Discourages team", "Create warm learning atmosphere", "Depress his team", "Focus on faults"], c: 1, exp: "المعلم الناجح هو من يخلق جواً دافئاً ومحفزاً للتعلم." },
+    { q: "Essentials of communication are.", o: ["Do not jump to conclusion", "Jumps to conclusion", "React instantly in anger", "Interrupt the speakers"], c: 0, exp: "من الضروري عدم التسرع في الحكم على الأمور قبل سماعها كاملة." },
+    { q: "Which of the following are role of environment in motivation?", o: ["Focus student attention", "Distract the student", "Has no role", "Neglected role"], c: 0, exp: "البيئة المنظمة تساعد في تركيز انتباه الطالب." },
+    { q: "Motivation develops:", o: ["Learn to love", "Seek new opportunities", "Barriers", "1+2"], c: 3, exp: "التحفيز ينمي الشغف والبحث عن فرص جديدة." },
+    { q: "Health educator defined as", o: ["One who can identify community needs", "Adopt unhealthy behaviors", "Is the learner", "Cannot promotes health"], c: 0, exp: "المثقف الصحي هو من يستطيع تحليل احتياجات المجتمع." },
+    { q: "Which of the following are considered not correct for the role of the health educator?", o: ["Planning program", "Develop marketing", "Design program", "Cannot implement program"], c: 3, exp: "الجملة الخاطئة هي 'لا يستطيع التنفيذ' لأنه بالضرورة ينفذ البرامج." },
+    { q: "Which of the following is not correct for good senders?", o: ["Speak well", "Speak at level of student", "Know subject well", "No interest to subject"], c: 3, exp: "المرسل الجيد يجب أن يكون مهتماً، لذا 'عدم الاهتمام' خطأ." },
+    { q: "As regard rules of motivation which of the following is correct?", o: ["Finish what you start", "Socialize", "Take risk", "All the above"], c: 3, exp: "هذه كلها قواعد لتعزيز الدافعية والاستمرار." },
+    { q: "As regard physical teaching learning atmosphere should be", o: ["Comfortable settings", "Good ventilation", "Good light", "All the above"], c: 3, exp: "الراحة الجسدية تزيد من كفاءة الاستيعاب." },
+    { q: "Which of the following is a character of educational objectives?", o: ["Relevant", "Irrelevant", "Not observable", "Not measurable"], c: 0, exp: "يجب أن تكون الأهداف ذات صلة (Relevant) بالاحتياجات." },
+    { q: "Which of the following is ideal learning definition?", o: ["Changes of learner's behavior capability", "No changes", "Clients Interaction", "Non change process"], c: 0, exp: "التعلم الحقيقي يقاس بالتغيير في السلوك أو القدرة." },
+    { q: "..... is considered as a barrier of communication.", o: ["Proper channel", "Inappropriate channel", "Good channel", "Relevant channel"], c: 1, exp: "اختيار وسيلة غير مناسبة (مثل الراديو لتعليم الجراحة) هو عائق." },
+    { q: "Group approach method of education include which of the following?", o: ["Television", "Home visit", "Lecture, conferences", "Radio"], c: 2, exp: "المؤتمرات والمحاضرات مخصصة للمجموعات." },
+    { q: "Group approach of health education include which of the following?", o: ["Internet", "Workshops, seminars", "Personal contact", "Television"], c: 1, exp: "ورش العمل والندوات أمثلة كلاسيكية لنهج المجموعات." },
+    { q: "Which is correct for essentials of communication?", o: ["Mutter in angers", "Do not go to the conclusion", "Interrupt", "Difficult terminology"], c: 1, exp: "التريث وعدم القفز للنتائج من أهم مهارات التواصل." },
+    { q: "Which is correct for barriers of communication?", o: ["Go to conclusion", "Matter in anger", "Interrupt", "All the above"], c: 3, exp: "كلها سلوكيات سلبية تعيق تدفق المعلومة." },
+    { q: "As regard use of medical terminology difficult considered?", o: ["Essentials", "Barriers of communication", "Relevant", "Irrelevant"], c: 1, exp: "صعوبة المصطلحات تمنع المستقبل من فهم الرسالة." },
+    { q: "Which is correct for barriers of communication?", o: ["Lack of privacy", "Noise", "Uncomfortable setting", "All the above"], c: 3, exp: "البيئة غير الملائمة عائق صريح للتواصل." },
+    { q: "Which is correct for motivation?", o: ["Develop love to learn", "Can not overcome barriers", "Fear is not a motivator", "1+3"], c: 3, exp: "التحفيز يبني حب التعلم، والخوف عادة لا يعتبر محفزاً إيجابياً." },
+    { q: "As regards touch is", o: ["Verbal communication", "Barrier of communication", "Essential for verbal", "Nonverbal communication"], c: 3, exp: "اللمس هو وسيلة تواصل غير لفظية قوية." },
+    { q: "Which of the following is a character nonverbal speech?", o: ["Eye to eye contact", "Reliable", "Use with deaf patient", "All the above"], c: 3, exp: "التواصل غير اللفظي موثوق جداً ومهم لذوي الاحتياجات السمعية." },
+    { q: "Which of the following is ideal for deaf and mute communication?", o: ["Nonverbal communication", "Verbal communication", "Upward", "Downward"], c: 0, exp: "لغة الإشارة وتعبيرات الوجه هي الحل الوحيد مع الصم والبكم." },
+    { q: ".... is considered as a barrier of communication.", o: ["Easy speech", "Inappropriate channel", "Good channel", "Relevant channel"], c: 1, exp: "القناة غير الصحيحة تمنع وصول المعنى." },
+    { q: "Mass approach method of education include which of the following?", o: ["Television", "Videos", "Radio", "All the above"], c: 3, exp: "نهج الجمهور (Mass) يستخدم التلفاز والراديو للوصول للملايين." },
+    { q: "Good understanding and proper analysis is requirement of", o: ["Verbal", "Nonverbal communication", "Downward", "Upward"], c: 1, exp: "تحليل الحركات وتعبيرات الوجه يتطلب مهارة تحليل عالية." },
+    { q: "Which is correct for emotions?", o: ["Expressed in eye contact", "Express in touch", "Express in body language", "All the above"], c: 3, exp: "العواطف تظهر بوضوح في العينين واللمس وحركات الجسد." },
+    { q: "Which is correct for barriers of communication?", o: ["Go to conclusion", "Matter in anger", "Interrupt the speaker", "All the above"], c: 3, exp: "تكرار السؤال للتأكيد على أهمية تجنب هذه العوائق." }
+];
+
+let stats = { answered: 0, correct: 0 };
+function buildQuiz() {
+    const container = document.getElementById("quiz-container");
+    container.innerHTML = "";
+    questions.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "quiz-card";
+        card.innerHTML = `
+            <div class="q-number">${i+101}</div>
+            <div class="question-text">${item.q}</div>
+            <div class="options-list" id="opt-box-${i}"></div>
+            <div class="explanation-box" id="exp-${i}"><b>💡 التفسير:</b> ${item.exp}</div>
+        `;
+        container.appendChild(card);
+        item.o.forEach((opt, j) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => {
+                const btns = card.querySelectorAll(".option-btn");
+                if(btns[0].disabled) return;
+                btns.forEach(b => b.disabled = true);
+                document.getElementById(`exp-${i}`).style.display = "block";
+                stats.answered++;
+                if(j === item.c) { btn.classList.add("correct-opt"); stats.correct++; }
+                else { btn.classList.add("wrong-opt"); btns[item.c].classList.add("correct-opt"); }
+                updateStatsUI();
+            };
+            document.getElementById(`opt-box-${i}`).appendChild(btn);
+        });
+    });
+}
+function updateStatsUI() {
+    document.getElementById("answeredCount").innerText = stats.answered;
+    document.getElementById("correctCount").innerText = stats.correct;
+    let rate = stats.answered > 0 ? Math.round((stats.correct / stats.answered) * 100) : 0;
+    document.getElementById("rate").innerText = rate + "%";
+}
+window.onload = buildQuiz;
+</script>
+</body>
+</html>
+
